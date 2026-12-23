@@ -390,17 +390,44 @@ function fetchSheet(sheet){
 /* Un nom d'onglet inexact retombe silencieusement sur un autre onglet :
    on essaie les formes plausibles et on rejette toute réponse dont la
    signature est déjà celle d'un autre mois. */
+var MOIS_ABBR_ALT = ["JAN","FEV","MAR","AVR","MAI","JUN","JUL","AOU","SEP","OCT","NOV","DEC"];
 function neufCandidates(year, month){
-  var abbr = MOIS_ABBR[month-1], yy = String(year).slice(2);
-  var names = [abbr + ". NEUF " + year, abbr + " NEUF " + year,
-               abbr + ". NEUF " + yy, abbr + " NEUF " + yy];
+  /* Formes vues dans le Log : « DÉC. NEUF 2026 », « OCT. NEUF 26 »,
+     « JAN 2027 NEUF », « NEUF MARS 2026 », « AOUT NEUF 26 »… */
+  var abbr = MOIS_ABBR[month-1], alt = MOIS_ABBR_ALT[month-1];
+  var plein = MOIS_FR[month-1].toUpperCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  var yy = String(year).slice(2), names = [];
+  [abbr, alt, plein].forEach(function(a){
+    names.push(a + ". NEUF " + year, a + " NEUF " + year,
+               a + ". NEUF " + yy, a + " NEUF " + yy,
+               a + " " + year + " NEUF", a + " " + yy + " NEUF",
+               "NEUF " + a + " " + year, "NEUF " + a + " " + yy);
+  });
   return names.filter(function(n,i){ return names.indexOf(n) === i; });
 }
-function fetchNeuf(year, month, seenSigs){
+function fetchNeuf(year, month, seenSigs, fallbackSig){
+  /* Un nom d'onglet inexact retombe silencieusement sur le premier
+     onglet du Log (souvent celui du mois suivant, fraîchement créé).
+     On essaie donc toutes les formes : on préfère une réponse dont la
+     signature diffère du repli; à défaut, on n'accepte le repli que
+     s'il n'est pas déjà celui d'un autre mois (cas du mois suivant,
+     premier onglet). */
   var names = neufCandidates(year, month);
+  var repli = null;
   function attempt(i){
-    if (i >= names.length) return Promise.resolve(null);
+    if (i >= names.length){
+      if (repli && !seenSigs[repli.sig]){
+        seenSigs[repli.sig] = true;
+        return Promise.resolve(parseNeuf(repli.table, year, month));
+      }
+      return Promise.resolve(null);
+    }
     return fetchSheet(names[i]).then(function(d){
+      if (d.sig === fallbackSig){
+        if (!repli) repli = d;
+        return attempt(i+1);
+      }
       if (seenSigs[d.sig]) return attempt(i+1);
       seenSigs[d.sig] = true;
       return parseNeuf(d.table, year, month);
@@ -452,31 +479,68 @@ function moisActif(){
 
 function charger(){
   var now = new Date();
-  var months = [0,1,2].map(function(back){
-    var d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+  function moisDecale(delta){
+    var d = new Date(now.getFullYear(), now.getMonth() + delta, 1);
     return {year: d.getFullYear(), month: d.getMonth() + 1,
             key: d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0")};
-  });
+  }
+  /* Transfert simple de mois en mois : mois courant + 2 précédents, et
+     le mois suivant dès que son onglet existe dans le Log (données
+     transférées d'avance, ex. janvier dès décembre). Au changement de
+     mois, tout bascule tout seul. */
+  var months = [0,-1,-2].map(moisDecale);
+  var moisSuivant = moisDecale(1);
   var seenSigs = {};
-  var jobs = months.map(function(mo){ return fetchNeuf(mo.year, mo.month, seenSigs); });
-  var years = months.map(function(mo){ return mo.year; }).filter(function(y,i,a){ return a.indexOf(y) === i; });
-  years.forEach(function(y){
-    jobs.push(fetchSheet("USED " + y).then(function(d){ return parseUsed(d.table, y); })
-      .catch(function(){ return {dossiers: [], objectifs: {}}; }));
-  });
+  var neufResults = [], usedResults = [], years = [];
+  var fallbackSig = null;
 
-  return Promise.all(jobs).then(function(results){
-    var dossiers = [], objectifs = {}, controles = {};
-    months.forEach(function(mo, i){
-      var r = results[i];
+  var chaine = fetchSheet("ONGLET-INEXISTANT-XYZ").then(function(d){
+    fallbackSig = d.sig;
+  }).catch(function(){});
+  months.forEach(function(mo){
+    chaine = chaine.then(function(){
+      return fetchNeuf(mo.year, mo.month, seenSigs, fallbackSig).then(function(r){
+        neufResults.push({mo: mo, r: r});
+      });
+    });
+  });
+  chaine = chaine.then(function(){
+    return fetchNeuf(moisSuivant.year, moisSuivant.month, seenSigs, fallbackSig).then(function(r){
       if (r){
-        dossiers = dossiers.concat(r.dossiers);
-        objectifs[mo.key + "-neuf"] = r.objectif;
-        if (i === 0 && r.livrables != null) controles[mo.key + "-neuf"] = r.livrables;
+        months = [moisSuivant].concat(months);
+        neufResults.unshift({mo: moisSuivant, r: r});
       }
     });
-    years.forEach(function(y, i){
-      var r = results[months.length + i];
+  });
+  chaine = chaine.then(function(){
+    years = months.map(function(mo){ return mo.year; })
+      .filter(function(y,i,a){ return a.indexOf(y) === i; });
+    var c2 = Promise.resolve();
+    years.forEach(function(y){
+      c2 = c2.then(function(){
+        return fetchSheet("USED " + y).then(function(d){
+          if (seenSigs[d.sig] || d.sig === fallbackSig) return {dossiers: [], objectifs: {}, totaux: {}};
+          seenSigs[d.sig] = true;
+          return parseUsed(d.table, y);
+        }).catch(function(){ return {dossiers: [], objectifs: {}, totaux: {}}; })
+        .then(function(r){ usedResults.push({year: y, r: r}); });
+      });
+    });
+    return c2;
+  });
+
+  return chaine.then(function(){
+    var dossiers = [], objectifs = {}, controles = {};
+    var cleCourante = moisDecale(0).key;
+    neufResults.forEach(function(item){
+      if (!item.r) return;
+      dossiers = dossiers.concat(item.r.dossiers);
+      objectifs[item.mo.key + "-neuf"] = item.r.objectif;
+      if (item.mo.key === cleCourante && item.r.livrables != null)
+        controles[item.mo.key + "-neuf"] = item.r.livrables;
+    });
+    usedResults.forEach(function(item){
+      var r = item.r, y = item.year;
       dossiers = dossiers.concat(r.dossiers.filter(function(d){
         return months.some(function(mo){ return mo.key === d.mois; });
       }));
@@ -485,7 +549,7 @@ function charger(){
       });
       Object.keys(r.totaux || {}).forEach(function(m){
         var key = y + "-" + String(m).padStart(2,"0");
-        if (key === months[0].key) controles[key + "-occasion"] = r.totaux[m];
+        if (key === cleCourante) controles[key + "-occasion"] = r.totaux[m];
       });
     });
     /* Corroboration avec le Log : neuf du mois courant = « Livrables »
@@ -510,7 +574,7 @@ function charger(){
     state.dossiers = dossiers;
     state.objectifs = objectifs;
     if (!state.actif || !months.some(function(mo){ return mo.key === state.actif; }))
-      state.actif = months[0].key;
+      state.actif = cleCourante;
     document.getElementById("maj").innerHTML =
       "Ventes lues du Log le " + now.toLocaleDateString("fr-CA") + " à " +
       now.toLocaleTimeString("fr-CA", {hour:"2-digit", minute:"2-digit"}) +
