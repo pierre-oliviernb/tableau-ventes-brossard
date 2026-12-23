@@ -5,82 +5,195 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tableau des ventes — Brossard</title>
 <style>
-  :root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--muted:#5d6d7e;--line:#dde3e8;--accent:#b03a2e}
+  :root{
+    --noir:#0b0b0d; --noir2:#15151a; --panneau:#1b1b21; --panneau2:#22222a;
+    --rouge:#d9232e; --rouge-fonce:#a5121c; --texte:#f2f2f4; --muet:#a7a7b3;
+    --ligne:#2e2e38; --vert:#2fbf71; --jaune:#f5b301;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:#17202a;color:#fff;padding:20px 16px 14px}
-  header h1{margin:0;font-size:22px}
-  header p{margin:4px 0 0;color:#aeb9c4;font-size:13px}
-  main{max-width:1080px;margin:0 auto;padding:16px}
-  .months{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .months button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
-  .months button.actif{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-  .carte{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-  .carte .n{font-size:26px;font-weight:700}
-  .carte .l{color:var(--muted);font-size:13px;margin-top:2px}
-  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
-  section h2{margin:0 0 10px;font-size:17px}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--noir);color:var(--texte)}
+  header{background:linear-gradient(180deg,#17171d,#0b0b0d);border-bottom:3px solid var(--rouge);padding:18px 16px 14px}
+  .entete{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px}
+  header h1{margin:0;font-size:26px;letter-spacing:.01em}
+  header h1 .accent{color:var(--rouge)}
+  header .sous{color:var(--muet);font-size:13px;margin-top:3px}
+  header .maj{margin-left:auto;color:var(--muet);font-size:13px;text-align:right}
+  main{max-width:1180px;margin:0 auto;padding:16px}
+  .vues{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .vues button{background:var(--panneau);color:var(--texte);border:1px solid var(--ligne);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
+  .vues button.actif{background:var(--rouge);border-color:var(--rouge);font-weight:700}
+  .vues .rotation{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muet);font-size:13px}
+  .vues .rotation button{padding:7px 12px}
+  .barre-rotation{height:3px;background:var(--ligne);border-radius:2px;overflow:hidden;margin:-6px 0 14px}
+  .barre-rotation div{height:100%;width:0;background:var(--rouge)}
+  .mois-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .mois-nav .fleche{background:var(--panneau);color:var(--texte);border:1px solid var(--ligne);border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
+  .mois-nav .fleche:disabled{opacity:.35;cursor:default}
+  .mois-nav h2{margin:0;font-size:21px;min-width:190px;text-align:center}
+  .mois-nav .pilules{display:flex;gap:6px;flex-wrap:wrap}
+  .mois-nav .pilules button{background:transparent;color:var(--muet);border:1px solid var(--ligne);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .mois-nav .pilules button.actif{color:#fff;border-color:var(--rouge);background:rgba(217,35,46,.18);font-weight:700}
+  .grille-haut{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:820px){.grille-haut{grid-template-columns:1fr}}
+  .carte-journal{background:linear-gradient(135deg,var(--rouge) 0%,var(--rouge-fonce) 100%);border-radius:14px;padding:18px 20px;color:#fff}
+  .carte-journal .titre{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;opacity:.92}
+  .carte-journal .total{font-size:56px;font-weight:800;line-height:1.05;margin:4px 0 2px}
+  .carte-journal .detail{font-size:15px;opacity:.95}
+  .carte-journal .statuts{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+  .carte-journal .statuts b{font-size:18px}
+  section{background:var(--panneau);border:1px solid var(--ligne);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  section h3{margin:0 0 12px;font-size:16px}
+  section h3 .accent{color:var(--rouge)}
+  .objectif{margin-bottom:14px}
+  .objectif:last-child{margin-bottom:0}
+  .objectif .ligne{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+  .objectif .ligne b{font-size:19px}
+  .objectif .pct{color:var(--muet)}
+  .jauge{height:14px;background:#101014;border:1px solid var(--ligne);border-radius:999px;overflow:hidden}
+  .jauge div{height:100%;background:linear-gradient(90deg,var(--rouge-fonce),var(--rouge));border-radius:999px;transition:width .6s}
+  .jauge div.atteint{background:linear-gradient(90deg,#1e8a4c,var(--vert))}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line)}
-  td{padding:7px 8px;border-bottom:1px solid #eef1f4;vertical-align:top}
+  th{text-align:left;color:var(--muet);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:7px 9px;border-bottom:2px solid var(--rouge)}
+  td{padding:8px 9px;border-bottom:1px solid var(--ligne);vertical-align:top}
   tr:last-child td{border-bottom:none}
-  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
-  .livre{background:#d5f0dd;color:#145c2b}
-  .a_livrer{background:#fdf0c2;color:#7a5b00}
-  .demande_credit{background:#fbd9d4;color:#8c2b1f}
-  .classement{display:flex;flex-wrap:wrap;gap:8px}
-  .classement span{background:#eef1f4;border-radius:999px;padding:5px 12px;font-size:14px}
-  .vide{color:var(--muted);font-size:14px}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:13px}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 14px;vertical-align:-1px}
+  tbody tr:hover{background:var(--panneau2)}
+  .rang{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#101014;border:1px solid var(--ligne);font-weight:700;font-size:13px}
+  tr.premier .rang{background:var(--rouge);border-color:var(--rouge);color:#fff}
+  .barre-vendeur{height:8px;background:#101014;border-radius:999px;overflow:hidden;min-width:90px}
+  .barre-vendeur div{height:100%;background:var(--rouge)}
+  .filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filtres input,.filtres select{background:#101014;color:var(--texte);border:1px solid var(--ligne);border-radius:8px;padding:9px 12px;font-size:14px}
+  .filtres input{flex:1 1 220px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .pill.livre{background:rgba(47,191,113,.16);color:#4ade80;border:1px solid rgba(47,191,113,.45)}
+  .pill.a_livrer{background:rgba(245,179,1,.14);color:#fbbf24;border:1px solid rgba(245,179,1,.45)}
+  .pill.demande_credit{background:rgba(217,35,46,.16);color:#f87171;border:1px solid rgba(217,35,46,.5)}
+  .type{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11px;font-weight:700;letter-spacing:.04em}
+  .type.neuf{background:var(--rouge);color:#fff}
+  .type.occasion{background:#3a3a46;color:#e5e5ea}
+  .vide{color:var(--muet);font-size:14px}
+  .jour-livraison{margin-bottom:16px}
+  .jour-livraison h4{margin:0 0 8px;font-size:15px}
+  .jour-livraison h4 .badge{background:var(--rouge);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
+  .heure{font-weight:800;font-size:16px;white-space:nowrap}
+  .heure .horloge{color:var(--rouge);margin-right:6px}
+  .cartes-rythme{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+  .carte-rythme{background:var(--panneau2);border:1px solid var(--ligne);border-radius:12px;padding:14px 16px}
+  .carte-rythme .n{font-size:32px;font-weight:800}
+  .carte-rythme .n .accent{color:var(--rouge)}
+  .carte-rythme .l{color:var(--muet);font-size:13px;margin-top:3px;line-height:1.45}
+  footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muet);font-size:13px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 16px;vertical-align:-1px}
   .dot:first-child{margin-left:0}
-  @media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}body{font-size:14px}}
+  .cache{display:none}
+  @media(max-width:700px){
+    header h1{font-size:21px}
+    .carte-journal .total{font-size:44px}
+    th.col-stock,td.col-stock{display:none}
+    td,th{padding:7px 6px;font-size:13px}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Tableau des ventes — Brossard</h1>
-  <p id="maj">Chargement du Log…</p>
+  <div class="entete">
+    <div>
+      <h1>Tableau des ventes <span class="accent">— Brossard</span></h1>
+      <div class="sous">Page vendeurs · Lecture seule</div>
+    </div>
+    <div class="maj" id="maj">Chargement du Log…</div>
+  </div>
 </header>
 <main>
-  <nav class="months" id="mois"></nav>
-  <div class="cartes" id="cartes"></div>
-  <section>
-    <h2>Classement des conseillers</h2>
-    <div class="classement" id="classement"></div>
-  </section>
-  <section>
-    <h2>Livraisons à venir</h2>
-    <div id="livraisons"><p class="vide">Chargement…</p></div>
-  </section>
-  <section>
-    <h2>Véhicules neufs</h2>
-    <div id="neuf"></div>
-  </section>
-  <section>
-    <h2>Véhicules d'occasion</h2>
-    <div id="occasion"></div>
-  </section>
+  <nav class="vues" id="vues">
+    <button data-vue="tableau" class="actif">Tableau des ventes</button>
+    <button data-vue="livraisons">Livraisons à venir</button>
+    <button data-vue="rythme">Rythme vs objectif</button>
+    <span class="rotation"><span>Rotation auto 10 s</span><button id="rotation-btn" title="Pause / reprise de la rotation">⏸</button></span>
+  </nav>
+  <div class="barre-rotation"><div id="rotation-barre"></div></div>
+
+  <div id="vue-tableau">
+    <div class="mois-nav">
+      <button class="fleche" id="mois-prec" title="Mois précédent">‹</button>
+      <h2 id="mois-titre">—</h2>
+      <button class="fleche" id="mois-suiv" title="Mois suivant">›</button>
+      <span class="pilules" id="mois-pilules"></span>
+    </div>
+    <div class="grille-haut">
+      <div class="carte-journal" id="carte-journal"></div>
+      <section style="margin:0">
+        <h3>Objectifs du mois</h3>
+        <div id="objectifs"></div>
+      </section>
+    </div>
+    <section>
+      <h3>Classement des <span class="accent">conseillers</span></h3>
+      <div id="classement"></div>
+    </section>
+    <section>
+      <h3>Dossiers du mois</h3>
+      <div class="filtres">
+        <input id="recherche" type="search" placeholder="Rechercher un client, un stock, un modèle…">
+        <select id="filtre-vendeur"><option value="">Tous les vendeurs</option></select>
+        <select id="filtre-statut">
+          <option value="">Tous les statuts</option>
+          <option value="livre">Livré</option>
+          <option value="a_livrer">À livrer</option>
+          <option value="demande_credit">Demande de crédit</option>
+        </select>
+        <select id="filtre-type">
+          <option value="">Neuf et occasion</option>
+          <option value="neuf">Neuf</option>
+          <option value="occasion">Occasion</option>
+        </select>
+      </div>
+      <div id="dossiers"></div>
+    </section>
+  </div>
+
+  <div id="vue-livraisons" class="cache">
+    <section>
+      <h3>Livraisons <span class="accent">à venir</span></h3>
+      <div id="livraisons"><p class="vide">Chargement…</p></div>
+    </section>
+  </div>
+
+  <div id="vue-rythme" class="cache">
+    <div class="mois-nav">
+      <button class="fleche" id="rythme-prec" title="Mois précédent">‹</button>
+      <h2 id="rythme-titre">—</h2>
+      <button class="fleche" id="rythme-suiv" title="Mois suivant">›</button>
+    </div>
+    <div id="rythme"></div>
+  </div>
 </main>
 <footer>
-  <span class="dot" style="background:#27ae60"></span>Livré
-  <span class="dot" style="background:#e6b800"></span>À livrer
-  <span class="dot" style="background:#c0392b"></span>Demande de crédit
+  <span class="dot" style="background:#2fbf71"></span>Livré
+  <span class="dot" style="background:#f5b301"></span>À livrer
+  <span class="dot" style="background:#d9232e"></span>Demande de crédit
   <p>Ventes lues en direct du Log, rafraîchies toutes les 5 minutes. Les dossiers annulés ou refusés ne sont pas affichés.</p>
 </footer>
 
 <script>
 "use strict";
-/* Page vendeurs hébergée sur GitHub Pages.
-   Ventes : lues en direct du Log Google Sheets (gviz), mêmes règles que le
-   tableau principal. Aucun chiffre de profit n'est lu ni affiché.
-   Livraisons : fichier livraisons.json du même dépôt, mis à jour chaque matin. */
+/* Page vendeurs hébergée sur GitHub Pages, présentation identique au tableau
+   principal de Pierre-Olivier (noir/rouge, 3 vues, rotation 10 s).
+   Ventes : lues en direct du Log Google Sheets (gviz) toutes les 5 minutes,
+   mêmes règles que le tableau principal. Aucun chiffre de profit n'est lu
+   ni affiché. Livraisons : fichier livraisons.json du même dépôt. */
 var LOG_ID = "1w5ng6ysd7IjSmMECbHEVhPMsJRkRhqd8h8I9ST3sf4k";
 var MOIS_FR = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+var JOURS_FR = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var MOIS_ABBR = ["JANV","FÉVR","MARS","AVR","MAI","JUIN","JUIL","AOÛT","SEPT","OCT","NOV","DÉC"];
 var MOIS_NOMS = {JANVIER:1,FEVRIER:2,MARS:3,AVRIL:4,MAI:5,JUIN:6,JUILLET:7,AOUT:8,SEPTEMBRE:9,SEPT:9,OCTOBRE:10,NOVEMBRE:11,DECEMBRE:12};
 var STATUTS = {livre:"Livré", a_livrer:"À livrer", demande_credit:"Demande de crédit"};
+/* Objectifs de repli si le pied du Log est illisible (jamais l'ancien 54). */
+var OBJECTIFS_REPLI = {
+  "2026-10": {neuf: 73, occasion: 58},
+  "2026-11": {neuf: 62, occasion: 30},
+  "2026-12": {neuf: 34, occasion: 37}
+};
 
 function clean(s){ return s == null ? "" : String(s).trim(); }
 function normText(s){
@@ -103,32 +216,51 @@ function makeDate(year, month, jour){
 function cells(row){ return (row.c || []).map(function(c){ return c ? c.v : null; }); }
 function isObjectif(client){ return client.toLowerCase().replace(/\s/g,"").indexOf("objectif") >= 0; }
 
-/* NEUF : un onglet par mois. Colonnes : 0 jour, 2 client, 4 stock, 7 modèle,
-   10 vendeur, 13 crédit. */
+/* NEUF : un onglet par mois, colonnes repérées par leurs en-têtes (l'onglet
+   de décembre 2026 a été restructuré : client en colonne 1, crédit en 12,
+   alors que novembre/octobre gardent client en 2, crédit en 13).
+   On s'arrête à la ligne « Objectif » : ce qui suit est un suivi des
+   véhicules à localiser, pas des ventes. */
 function parseNeuf(table, year, month){
+  var labels = (table.cols || []).map(function(c){ return normText(c && c.label); });
+  function col(noms, defaut){
+    for (var i = 0; i < noms.length; i++){
+      var idx = labels.indexOf(noms[i]);
+      if (idx >= 0) return idx;
+    }
+    return defaut;
+  }
+  var iDate   = col(["DATE"], 0);
+  var iClient = col(["CLIENT"], 2);
+  var iStock  = col(["STOCK"], 4);
+  var iModele = col(["MODELE"], 7);
+  var iVendeur= col(["REP","VENDEUR"], 10);
+  var iCredit = col(["CREDIT"], 13);
+
   var out = [], objectif = null;
-  (table.rows || []).forEach(function(r){
-    var cs = cells(r);
-    var client = clean(cs[2]);
-    if (!client) return;
-    if (isObjectif(client)){
+  var rows = table.rows || [];
+  for (var r = 0; r < rows.length; r++){
+    var cs = cells(rows[r]);
+    var client = clean(cs[iClient]);
+    if (client && isObjectif(client)){
       var m = client.match(/(\d+)/);
       if (m) objectif = parseInt(m[1], 10);
-      return;
+      break;
     }
-    if (isCancelled(cs[13])) return;
+    if (!client || normText(client) === "CLIENT") continue;
+    if (isCancelled(cs[iCredit])) continue;
     out.push({
       client: normText(client),
-      stock: clean(cs[4]).toUpperCase(),
-      modele: clean(cs[7]).replace(/\s+/g," ").toUpperCase(),
-      vendeur: clean(cs[10]).toUpperCase(),
+      stock: clean(cs[iStock]).toUpperCase(),
+      modele: clean(cs[iModele]).replace(/\s+/g," ").toUpperCase(),
+      vendeur: clean(cs[iVendeur]).toUpperCase(),
       type: "neuf",
       mois: year + "-" + String(month).padStart(2,"0"),
-      date: makeDate(year, month, cs[0]),
-      statut: isApproved(cs[13]) ? "a_livrer" : "demande_credit",
+      date: makeDate(year, month, cs[iDate]),
+      statut: isApproved(cs[iCredit]) ? "a_livrer" : "demande_credit",
       reporte: false
     });
-  });
+  }
   return {dossiers: out, objectif: objectif};
 }
 
@@ -193,8 +325,13 @@ function parseUsed(table, year){
 }
 
 /* Livraisons : titres du calendrier « STOCK - code - client - modèle -
-   vendeur - initiales », client et modèle parfois inversés. */
+   vendeur - initiales », client et modèle parfois inversés, vendeur parfois
+   tronqué ou permuté avec les initiales F&I. */
 var MODELES = ["ROGUE","LEAF","KICKS","KICK","SENTRA","OUTLANDER","QASHQAI","ARIYA","PATHFINDER","VERSA","ALTIMA","MURANO","FRONTIER","TITAN","BOLT","Q50"];
+var VENDEURS = {MICI:"MICIPSA", MICIPSA:"MICIPSA", CED:"CEDRICK", CEDRICK:"CEDRICK",
+                VONCENT:"VINCENT", VINCENT:"VINCENT", MIKE:"MICHAEL", MICHAEL:"MICHAEL",
+                JOEY:"JOEY", ANTOINE:"ANTOINE", MICHEL:"MICHEL", ALFREDO:"ALFREDO", MARTIN:"MARTIN"};
+var FI = {ELI:1, EMI:1, EMILIE:1, ELIANE:1, STEPH:1, STEPHANIE:1};
 function looksLikeModel(s){
   var n = normText(s);
   if (/^(19|20)\d\d\b/.test(n)) return true;
@@ -202,14 +339,20 @@ function looksLikeModel(s){
 }
 function parseLivraison(l){
   var seg = String(l.title || "").split(" - ").map(clean).filter(Boolean);
-  var stock = seg[0] || "", vendeur = seg.length >= 2 ? seg[seg.length-2] : "";
+  var stock = seg[0] || "";
+  var vendeurBrut = seg.length >= 2 ? normText(seg[seg.length-2]) : "";
+  var initiales = seg.length >= 1 ? normText(seg[seg.length-1]) : "";
+  var vendeur;
+  if (VENDEURS[initiales] && FI[vendeurBrut]) vendeur = VENDEURS[initiales];
+  else vendeur = VENDEURS[vendeurBrut] || vendeurBrut;
   var milieu = seg.slice(2, seg.length-2);
   var client = "", modele = "";
   if (milieu.length >= 2){
     if (looksLikeModel(milieu[0]) && !looksLikeModel(milieu[1])){ modele = milieu[0]; client = milieu[1]; }
     else { client = milieu[0]; modele = milieu[1]; }
   } else if (milieu.length === 1){ client = milieu[0]; }
-  return {date: l.date, time: l.time, stock: stock, client: client, modele: modele, vendeur: vendeur};
+  return {date: l.date, time: l.time, stock: stock,
+          client: clean(client).replace(/,$/,""), modele: modele, vendeur: vendeur};
 }
 
 /* ---------- Lecture du Log ---------- */
@@ -248,7 +391,46 @@ function fetchNeuf(year, month, seenSigs){
   return attempt(0);
 }
 
-var state = {mois: [], actif: null, dossiers: [], objectifs: {}};
+if (typeof module !== "undefined" && module.exports){
+  module.exports = {parseNeuf: parseNeuf, parseUsed: parseUsed,
+                    parseLivraison: parseLivraison, neufCandidates: neufCandidates,
+                    isCancelled: isCancelled, objectif: null};
+}
+</script>
+
+<script>
+"use strict";
+/* ---------- Affichage ---------- */
+var state = {mois: [], actif: null, dossiers: [], objectifs: {},
+             vue: "tableau", rotation: true, rotationDebut: Date.now()};
+var VUES = ["tableau", "livraisons", "rythme"];
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function fmtDate(iso){
+  if (!iso) return "";
+  var p = iso.split("-");
+  return parseInt(p[2],10) + " " + MOIS_FR[parseInt(p[1],10)-1].slice(0,4) + ".";
+}
+function fmtNombre(n){
+  return (Math.round(n*10)/10).toString().replace(".", ",");
+}
+function dossiersMois(key){
+  return state.dossiers.filter(function(d){ return d.mois === key; });
+}
+function objectif(key, type){
+  var v = state.objectifs[key + "-" + type];
+  if (v != null) return v;
+  var repli = OBJECTIFS_REPLI[key];
+  return repli ? repli[type] : null;
+}
+function moisActif(){
+  return state.mois.filter(function(mo){ return mo.key === state.actif; })[0] || state.mois[0];
+}
 
 function charger(){
   var now = new Date();
@@ -285,9 +467,10 @@ function charger(){
     state.objectifs = objectifs;
     if (!state.actif || !months.some(function(mo){ return mo.key === state.actif; }))
       state.actif = months[0].key;
-    document.getElementById("maj").textContent =
+    document.getElementById("maj").innerHTML =
       "Ventes lues du Log le " + now.toLocaleDateString("fr-CA") + " à " +
-      now.toLocaleTimeString("fr-CA", {hour:"2-digit", minute:"2-digit"});
+      now.toLocaleTimeString("fr-CA", {hour:"2-digit", minute:"2-digit"}) +
+      "<br>Rafraîchissement automatique toutes les 5 minutes";
     render();
   }).catch(function(){
     document.getElementById("maj").textContent = "Le Log est injoignable pour le moment, nouvel essai dans 5 minutes.";
@@ -304,92 +487,287 @@ function chargerLivraisons(){
       return d >= today && d <= limite;
     }).sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
     var el = document.getElementById("livraisons");
-    if (!list.length){ el.innerHTML = '<p class="vide">Aucune livraison prévue dans les 14 prochains jours.</p>'; return; }
-    el.innerHTML = "<table><tr><th>Date</th><th>Client</th><th>Stock</th><th>Véhicule</th><th>Vendeur</th></tr>" +
-      list.map(function(l){
-        return "<tr><td>" + fmtDate(l.date) + " " + l.time.replace(":", " h ") + "</td><td>" +
-          esc(l.client) + "</td><td>" + esc(l.stock) + "</td><td>" + esc(l.modele) +
+    if (!list.length){
+      el.innerHTML = '<p class="vide">Aucune livraison prévue dans les 14 prochains jours.</p>';
+      return;
+    }
+    var parJour = {}, ordre = [];
+    list.forEach(function(l){
+      if (!parJour[l.date]){ parJour[l.date] = []; ordre.push(l.date); }
+      parJour[l.date].push(l);
+    });
+    var todayIso = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") +
+                   "-" + String(today.getDate()).padStart(2,"0");
+    el.innerHTML = ordre.map(function(date){
+      var d = new Date(date + "T12:00:00");
+      var titre = cap(JOURS_FR[d.getDay()]) + " " + d.getDate() + " " + MOIS_FR[d.getMonth()];
+      var badge = date === todayIso ? '<span class="badge">Aujourd\'hui</span>' : "";
+      var lignes = parJour[date].map(function(l){
+        return "<tr><td class=\"heure\"><span class=\"horloge\">🕐</span>" +
+          esc(l.time.replace(":", " h ")) + "</td><td>" + esc(l.client) +
+          "</td><td class=\"col-stock\">" + esc(l.stock) + "</td><td>" + esc(l.modele) +
           "</td><td>" + esc(l.vendeur) + "</td></tr>";
-      }).join("") + "</table>" +
-      (data.synced_label ? '<p class="vide">Calendrier des livraisons synchronisé le ' + esc(data.synced_label) + ".</p>" : "");
+      }).join("");
+      return '<div class="jour-livraison"><h4>' + titre + badge +
+        ' <span class="vide">(' + parJour[date].length + " livraison" +
+        (parJour[date].length > 1 ? "s" : "") + ")</span></h4>" +
+        "<table><thead><tr><th>Heure</th><th>Client</th><th class=\"col-stock\">Stock</th>" +
+        "<th>Véhicule</th><th>Vendeur</th></tr></thead><tbody>" + lignes + "</tbody></table></div>";
+    }).join("") +
+    (data.synced_label ? '<p class="vide">Calendrier des livraisons synchronisé le ' +
+      esc(data.synced_label) + ".</p>" : "");
   }).catch(function(){
-    document.getElementById("livraisons").innerHTML = '<p class="vide">Livraisons injoignables pour le moment.</p>';
+    document.getElementById("livraisons").innerHTML =
+      '<p class="vide">Livraisons injoignables pour le moment.</p>';
   });
 }
 
-function esc(s){
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+function renderMoisNav(){
+  var mo = moisActif();
+  var label = cap(MOIS_FR[mo.month-1]) + " " + mo.year;
+  document.getElementById("mois-titre").textContent = label;
+  document.getElementById("rythme-titre").textContent = label;
+  var idx = state.mois.indexOf(mo);
+  ["mois-prec","rythme-prec"].forEach(function(id){
+    document.getElementById(id).disabled = idx >= state.mois.length - 1;
   });
-}
-function fmtDate(iso){
-  if (!iso) return "";
-  var p = iso.split("-");
-  return parseInt(p[2],10) + " " + MOIS_FR[parseInt(p[1],10)-1].slice(0,4) + ".";
-}
-function tableDossiers(list){
-  if (!list.length) return '<p class="vide">Aucun dossier.</p>';
-  var sorted = list.slice().sort(function(a,b){
-    return String(a.date || "9999").localeCompare(String(b.date || "9999")) ||
-           a.client.localeCompare(b.client);
+  ["mois-suiv","rythme-suiv"].forEach(function(id){
+    document.getElementById(id).disabled = idx <= 0;
   });
-  return "<table><tr><th>Date</th><th>Client</th><th>Stock</th><th>Modèle</th><th>Vendeur</th><th>Statut</th></tr>" +
-    sorted.map(function(d){
-      var date = d.reporte ? "Report" : fmtDate(d.date);
-      var modele = d.modele + (d.annee && d.modele.indexOf(String(d.annee)) < 0 ? " " + d.annee : "");
-      return "<tr><td>" + esc(date) + "</td><td>" + esc(d.client) + "</td><td>" + esc(d.stock) +
-        "</td><td>" + esc(modele) + "</td><td>" + esc(d.vendeur) + '</td><td><span class="pill ' +
-        d.statut + '">' + STATUTS[d.statut] + "</span></td></tr>";
-    }).join("") + "</table>";
-}
-function render(){
-  document.getElementById("mois").innerHTML = state.mois.map(function(mo){
-    var label = MOIS_FR[mo.month-1] + " " + mo.year;
-    return '<button data-mois="' + mo.key + '"' + (mo.key === state.actif ? ' class="actif"' : "") +
-           ">" + label.charAt(0).toUpperCase() + label.slice(1) + "</button>";
+  document.getElementById("mois-pilules").innerHTML = state.mois.map(function(m){
+    var l = cap(MOIS_FR[m.month-1]) + " " + m.year;
+    return '<button data-mois="' + m.key + '"' + (m.key === state.actif ? ' class="actif"' : "") +
+           ">" + l + "</button>";
   }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("#mois button"), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll("#mois-pilules button"), function(b){
     b.addEventListener("click", function(){ state.actif = b.getAttribute("data-mois"); render(); });
   });
+}
 
-  var list = state.dossiers.filter(function(d){ return d.mois === state.actif; });
+function renderTableau(){
+  var list = dossiersMois(state.actif);
   var neuf = list.filter(function(d){ return d.type === "neuf"; });
   var occ = list.filter(function(d){ return d.type === "occasion"; });
   function count(arr, statut){ return arr.filter(function(d){ return d.statut === statut; }).length; }
-  var objN = state.objectifs[state.actif + "-neuf"];
-  var objO = state.objectifs[state.actif + "-occasion"];
-  var cartes = [
-    [list.length, "dossiers au total"],
-    [neuf.length + (objN ? " / " + objN : ""), "véhicules neufs"],
-    [occ.length + (objO ? " / " + objO : ""), "véhicules d'occasion"],
-    [count(list,"livre"), "livrés"],
-    [count(list,"a_livrer"), "à livrer"],
-    [count(list,"demande_credit"), "en demande de crédit"]
-  ];
-  document.getElementById("cartes").innerHTML = cartes.map(function(c){
-    return '<div class="carte"><div class="n">' + c[0] + '</div><div class="l">' + c[1] + "</div></div>";
+
+  document.getElementById("carte-journal").innerHTML =
+    '<div class="titre">Ventes au journal</div>' +
+    '<div class="total">' + list.length + "</div>" +
+    '<div class="detail">dossiers — ' + neuf.length + " neuf · " + occ.length + " occasion</div>" +
+    '<div class="statuts">' +
+      "<span><b>" + count(list,"livre") + "</b> livrés</span>" +
+      "<span><b>" + count(list,"a_livrer") + "</b> à livrer</span>" +
+      "<span><b>" + count(list,"demande_credit") + "</b> en demande de crédit</span>" +
+    "</div>";
+
+  function jauge(label, valeur, obj){
+    if (obj == null)
+      return '<div class="objectif"><div class="ligne"><span>' + label +
+             '</span><span><b>' + valeur + '</b></span></div></div>';
+    var pct = obj > 0 ? Math.round(valeur / obj * 100) : 0;
+    var largeur = Math.min(100, pct);
+    return '<div class="objectif"><div class="ligne"><span>' + label + '</span>' +
+      '<span><b>' + valeur + " / " + obj + '</b> <span class="pct">(' + pct + " %)</span></span></div>" +
+      '<div class="jauge"><div class="' + (valeur >= obj ? "atteint" : "") +
+      '" style="width:' + largeur + '%"></div></div></div>';
+  }
+  document.getElementById("objectifs").innerHTML =
+    jauge("Véhicules neufs", neuf.length, objectif(state.actif, "neuf")) +
+    jauge("Véhicules d'occasion", occ.length, objectif(state.actif, "occasion"));
+
+  /* Classement détaillé : rang, total, répartition neuf/occasion. */
+  var parVendeur = {};
+  list.forEach(function(d){
+    if (!d.vendeur) return;
+    if (!parVendeur[d.vendeur]) parVendeur[d.vendeur] = {total:0, neuf:0, occasion:0};
+    parVendeur[d.vendeur].total++;
+    parVendeur[d.vendeur][d.type]++;
+  });
+  var classement = Object.keys(parVendeur).sort(function(a,b){
+    return parVendeur[b].total - parVendeur[a].total || a.localeCompare(b);
+  });
+  var maxTotal = classement.length ? parVendeur[classement[0]].total : 1;
+  document.getElementById("classement").innerHTML = classement.length ?
+    "<table><thead><tr><th>Rang</th><th>Conseiller</th><th>Total</th><th>Neuf</th>" +
+    "<th>Occasion</th><th></th></tr></thead><tbody>" +
+    classement.map(function(v, i){
+      var p = parVendeur[v];
+      return '<tr' + (i === 0 ? ' class="premier"' : "") + '><td><span class="rang">' + (i+1) +
+        "</span></td><td><b>" + esc(v) + "</b></td><td><b>" + p.total + "</b></td><td>" +
+        p.neuf + "</td><td>" + p.occasion + '</td><td><div class="barre-vendeur"><div style="width:' +
+        Math.round(p.total / maxTotal * 100) + '%"></div></div></td></tr>';
+    }).join("") + "</tbody></table>"
+    : '<p class="vide">Aucun dossier ce mois-ci.</p>';
+
+  /* Filtre vendeur reconstruit en gardant la sélection. */
+  var sel = document.getElementById("filtre-vendeur");
+  var choix = sel.value;
+  sel.innerHTML = '<option value="">Tous les vendeurs</option>' + classement.map(function(v){
+    return '<option value="' + esc(v) + '">' + esc(v) + "</option>";
   }).join("");
+  sel.value = classement.indexOf(choix) >= 0 ? choix : "";
+
+  renderDossiers();
+}
+
+function renderDossiers(){
+  var q = normText(document.getElementById("recherche").value);
+  var fVendeur = document.getElementById("filtre-vendeur").value;
+  var fStatut = document.getElementById("filtre-statut").value;
+  var fType = document.getElementById("filtre-type").value;
+  var list = dossiersMois(state.actif).filter(function(d){
+    if (fVendeur && d.vendeur !== fVendeur) return false;
+    if (fStatut && d.statut !== fStatut) return false;
+    if (fType && d.type !== fType) return false;
+    if (q && normText(d.client + " " + d.stock + " " + d.modele + " " + d.vendeur).indexOf(q) < 0)
+      return false;
+    return true;
+  }).sort(function(a,b){
+    var ka = a.reporte ? "0000-00-00" : (a.date || "9999-99-99");
+    var kb = b.reporte ? "0000-00-00" : (b.date || "9999-99-99");
+    return ka.localeCompare(kb) || a.client.localeCompare(b.client);
+  });
+
+  var el = document.getElementById("dossiers");
+  if (!list.length){ el.innerHTML = '<p class="vide">Aucun dossier ne correspond.</p>'; return; }
+  el.innerHTML =
+    "<table><thead><tr><th>Date</th><th>Client</th><th class=\"col-stock\">Stock</th>" +
+    "<th>Modèle</th><th>Type</th><th>Vendeur</th><th>Statut</th></tr></thead><tbody>" +
+    list.map(function(d){
+      var date = d.reporte ? "Report" : fmtDate(d.date);
+      var modele = d.modele + (d.annee && d.modele.indexOf(String(d.annee)) < 0 ? " " + d.annee : "");
+      return "<tr><td>" + esc(date) + "</td><td>" + esc(d.client) +
+        "</td><td class=\"col-stock\">" + esc(d.stock) + "</td><td>" + esc(modele) +
+        '</td><td><span class="type ' + d.type + '">' + (d.type === "neuf" ? "NEUF" : "OCCASION") +
+        "</span></td><td>" + esc(d.vendeur) + '</td><td><span class="pill ' + d.statut + '">' +
+        STATUTS[d.statut] + "</span></td></tr>";
+    }).join("") + "</tbody></table>" +
+    '<p class="vide">' + list.length + " dossier" + (list.length > 1 ? "s" : "") + " affiché" +
+    (list.length > 1 ? "s" : "") + ".</p>";
+}
+
+function renderRythme(){
+  var mo = moisActif();
+  var list = dossiersMois(state.actif);
+  var neuf = list.filter(function(d){ return d.type === "neuf"; }).length;
+  var occ = list.filter(function(d){ return d.type === "occasion"; }).length;
+  var objN = objectif(state.actif, "neuf");
+  var objO = objectif(state.actif, "occasion");
+  var joursMois = new Date(mo.year, mo.month, 0).getDate();
+  var now = new Date();
+  var estMoisCourant = now.getFullYear() === mo.year && now.getMonth() + 1 === mo.month;
+  var joursEcoules = estMoisCourant ? now.getDate() : joursMois;
+  var joursRestants = joursMois - joursEcoules;
+
+  function projection(valeur){
+    return joursEcoules > 0 ? valeur / joursEcoules * joursMois : valeur;
+  }
+  function carte(label, valeur, obj){
+    var proj = projection(valeur);
+    var cadence = joursEcoules > 0 ? valeur / joursEcoules : 0;
+    var requis = "";
+    if (obj != null){
+      if (valeur >= obj) requis = "Objectif déjà atteint.";
+      else if (joursRestants > 0)
+        requis = "Il faut " + fmtNombre((obj - valeur) / joursRestants) +
+                 " vente/jour sur les " + joursRestants + " jours restants pour l'objectif de " + obj + ".";
+      else requis = "Objectif de " + obj + " non atteint (" + (obj - valeur) + " de moins).";
+    }
+    return '<div class="carte-rythme"><div class="n">' + valeur +
+      (obj != null ? ' <span class="accent">/ ' + obj + "</span>" : "") + "</div>" +
+      '<div class="l"><b>' + label + "</b><br>Projection fin de mois : <b>" +
+      fmtNombre(proj) + "</b><br>Cadence actuelle : " + fmtNombre(cadence) +
+      " vente/jour" + (requis ? "<br>" + requis : "") + "</div></div>";
+  }
 
   var parVendeur = {};
   list.forEach(function(d){ if (d.vendeur) parVendeur[d.vendeur] = (parVendeur[d.vendeur] || 0) + 1; });
-  document.getElementById("classement").innerHTML =
-    Object.keys(parVendeur).sort(function(a,b){ return parVendeur[b]-parVendeur[a] || a.localeCompare(b); })
-      .map(function(v){ return "<span>" + esc(v) + " · " + parVendeur[v] + "</span>"; }).join("") ||
-    '<p class="vide">Aucun dossier ce mois-ci.</p>';
+  var vendeurs = Object.keys(parVendeur).sort(function(a,b){
+    return parVendeur[b] - parVendeur[a] || a.localeCompare(b);
+  });
+  var maxTotal = vendeurs.length ? parVendeur[vendeurs[0]] : 1;
 
-  document.getElementById("neuf").innerHTML = tableDossiers(neuf);
-  document.getElementById("occasion").innerHTML = tableDossiers(occ);
+  document.getElementById("rythme").innerHTML =
+    '<p class="vide" style="margin:0 0 12px">' +
+      (estMoisCourant
+        ? "Jour " + joursEcoules + " sur " + joursMois + " — " + joursRestants + " jours restants."
+        : "Mois terminé (" + joursMois + " jours).") + "</p>" +
+    '<div class="cartes-rythme">' +
+      carte("Total des dossiers", list.length,
+            (objN != null && objO != null) ? objN + objO : null) +
+      carte("Véhicules neufs", neuf, objN) +
+      carte("Véhicules d'occasion", occ, objO) +
+    "</div>" +
+    "<section><h3>Contribution par <span class=\"accent\">conseiller</span></h3>" +
+    (vendeurs.length ?
+      "<table><thead><tr><th>Conseiller</th><th>Dossiers</th><th>Part du mois</th><th></th></tr></thead><tbody>" +
+      vendeurs.map(function(v){
+        var part = list.length ? Math.round(parVendeur[v] / list.length * 100) : 0;
+        return "<tr><td><b>" + esc(v) + "</b></td><td>" + parVendeur[v] + "</td><td>" + part +
+          ' %</td><td><div class="barre-vendeur"><div style="width:' +
+          Math.round(parVendeur[v] / maxTotal * 100) + '%"></div></div></td></tr>';
+      }).join("") + "</tbody></table>"
+      : '<p class="vide">Aucun dossier ce mois-ci.</p>') +
+    "</section>";
+}
+
+function render(){
+  if (!state.mois.length) return;
+  renderMoisNav();
+  renderTableau();
+  renderRythme();
+}
+
+function montrerVue(vue){
+  state.vue = vue;
+  state.rotationDebut = Date.now();
+  VUES.forEach(function(v){
+    document.getElementById("vue-" + v).classList.toggle("cache", v !== vue);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#vues button[data-vue]"), function(b){
+    b.classList.toggle("actif", b.getAttribute("data-vue") === vue);
+  });
+}
+
+function bougerMois(delta){
+  var idx = state.mois.indexOf(moisActif());
+  var cible = idx + delta;
+  if (cible < 0 || cible >= state.mois.length) return;
+  state.actif = state.mois[cible].key;
+  render();
 }
 
 if (typeof document !== "undefined"){
+  Array.prototype.forEach.call(document.querySelectorAll("#vues button[data-vue]"), function(b){
+    b.addEventListener("click", function(){ montrerVue(b.getAttribute("data-vue")); });
+  });
+  document.getElementById("rotation-btn").addEventListener("click", function(){
+    state.rotation = !state.rotation;
+    state.rotationDebut = Date.now();
+    this.textContent = state.rotation ? "⏸" : "▶";
+  });
+  document.getElementById("mois-prec").addEventListener("click", function(){ bougerMois(1); });
+  document.getElementById("mois-suiv").addEventListener("click", function(){ bougerMois(-1); });
+  document.getElementById("rythme-prec").addEventListener("click", function(){ bougerMois(1); });
+  document.getElementById("rythme-suiv").addEventListener("click", function(){ bougerMois(-1); });
+  ["recherche","filtre-vendeur","filtre-statut","filtre-type"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", renderDossiers);
+    document.getElementById(id).addEventListener("change", renderDossiers);
+  });
+  setInterval(function(){
+    var barre = document.getElementById("rotation-barre");
+    if (!state.rotation){ barre.style.width = "0"; return; }
+    var ecoule = Date.now() - state.rotationDebut;
+    barre.style.width = Math.min(100, ecoule / 100) + "%";
+    if (ecoule >= 10000){
+      var idx = VUES.indexOf(state.vue);
+      montrerVue(VUES[(idx + 1) % VUES.length]);
+    }
+  }, 100);
   charger();
   chargerLivraisons();
   setInterval(charger, 5*60*1000);
-}
-if (typeof module !== "undefined" && module.exports){
-  module.exports = {parseNeuf: parseNeuf, parseUsed: parseUsed,
-                    parseLivraison: parseLivraison, neufCandidates: neufCandidates,
-                    isCancelled: isCancelled};
+  setInterval(chargerLivraisons, 5*60*1000);
 }
 </script>
 </body>

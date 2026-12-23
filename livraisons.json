@@ -1,60 +1,55 @@
 {
- "synced_label": "16 décembre 2026, 07:22",
+ "synced_label": "23 décembre 2026, 07:22",
  "deliveries": [
   {
-   "date": "2026-12-16",
-   "time": "13:00",
-   "title": "3233P - QUIT01 - QUITIAQUEZ - KICKS SV 2024 - VINCENT - EMI"
+   "date": "2026-12-23",
+   "time": "10:00",
+   "title": "V0199 - SOME01 - ROGUE HEV SR - BEAUDOIN - ANTOINE - ELI"
   },
   {
-   "date": "2026-12-16",
-   "time": "17:00",
-   "title": "V0196 - GILL17 - LEAF S+ - GILLE - ANTOINE - ELI"
+   "date": "2026-12-23",
+   "time": "11:00",
+   "title": "V0062 - LAFL22 - LAFLAMME - LEAF PLATINUM - ANTOINE - STEPH"
   },
   {
-   "date": "2026-12-17",
+   "date": "2026-12-23",
    "time": "12:00",
-   "title": "T0597 - CHOU19 - CHOUIEKH - ROGUE PLATINE - MICHAEL - STEPH"
+   "title": "V0189 - FLOR20 - FLORENTIN - LEAF S+ - MICI - STEPH"
   },
   {
-   "date": "2026-12-17",
-   "time": "13:00",
-   "title": "T0580 - MAR233 - ROGUE ROCKCREEK - MARCHAND - MICHEL - ELI"
+   "date": "2026-12-23",
+   "time": "14:00",
+   "title": "V0192 - 941810 - 9418-8323 QUEBEC INC, - LEAF S+ - EMILIE - MICI"
   },
   {
-   "date": "2026-12-17",
-   "time": "13:00",
-   "title": "V0131A - CLAU52 - CLAUDE - 2024 OUTLANDER - JOEY - STEPH"
-  },
-  {
-   "date": "2026-12-17",
-   "time": "18:00",
-   "title": "T0771 - AYOT06 - KICKS SV - LAVALLEE - ANTOINE - ELI"
-  },
-  {
-   "date": "2026-12-18",
+   "date": "2026-12-23",
    "time": "15:00",
-   "title": "3279P - LACH66 - LACHARITE - 2024 SENTRA SV - JOEY - STEPH"
+   "title": "V0225 - MORE45 - MOREL - LEAF S+ - ANTOINE - EMI"
   },
   {
-   "date": "2026-12-18",
-   "time": "16:00",
-   "title": "3162P - HADI00 - ADIR - 2024 ROGUE S - VINCENT - STEPH"
-  },
-  {
-   "date": "2026-12-22",
-   "time": "15:00",
-   "title": "V0201 - 745931 - KICKS S - DUCROSS - ANTOINE - ELI"
-  },
-  {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "time": "16:30",
-   "title": "V0188 - 37793 - LEAF S+ - LEGROULX - MICHEL - ELI"
+   "title": "V0209 - DRAK01 - DRAKOPOULOS - LEAF S+ - MICI - EMI"
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "time": "19:00",
-   "title": "V0075 - 10437 - KICKS ROCK CREEK - CAPPUCCILLI - MICHEL - ELI"
+   "title": "V0227 - ROBE99 - ROBERT - LEAF PLATINUM + - MICI - EMI"
+  },
+  {
+   "date": "2026-12-28",
+   "time": "11:00",
+   "title": "V0147A - JOHN15 - LEAF 2023 - JOHNSTONE - JOEY - ELI"
+  },
+  {
+   "date": "2026-12-28",
+   "time": "15:00",
+   "title": "T0690 - MOHA40 - MOHAMMEDI - ROGUE ROCK CREEK - MIKE - STEPH"
+  },
+  {
+   "date": "2026-12-29",
+   "time": "18:00",
+   "title": "V0194 - AHME28 - LEAF SV + - AHMED - JOEY - ELI"
   }
  ]
 }
