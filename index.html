@@ -73,11 +73,6 @@
   .jour-livraison h4 .badge{background:var(--rouge);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
   .heure{font-weight:800;font-size:16px;white-space:nowrap}
   .heure .horloge{color:var(--rouge);margin-right:6px}
-  .cartes-rythme{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
-  .carte-rythme{background:var(--panneau2);border:1px solid var(--ligne);border-radius:12px;padding:14px 16px}
-  .carte-rythme .n{font-size:32px;font-weight:800}
-  .carte-rythme .n .accent{color:var(--rouge)}
-  .carte-rythme .l{color:var(--muet);font-size:13px;margin-top:3px;line-height:1.45}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 26px;color:var(--muet);font-size:13px}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 16px;vertical-align:-1px}
   .dot:first-child{margin-left:0}
@@ -104,7 +99,6 @@
   <nav class="vues" id="vues">
     <button data-vue="tableau" class="actif">Tableau des ventes</button>
     <button data-vue="livraisons">Livraisons à venir</button>
-    <button data-vue="rythme">Rythme vs objectif</button>
   </nav>
   <div id="controle" style="display:none;background:#3a1414;border:1px solid var(--rouge);color:#ffd7d7;border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px"></div>
 
@@ -154,14 +148,6 @@
     </section>
   </div>
 
-  <div id="vue-rythme" class="cache">
-    <div class="mois-nav">
-      <button class="fleche" id="rythme-prec" title="Mois précédent">‹</button>
-      <h2 id="rythme-titre">—</h2>
-      <button class="fleche" id="rythme-suiv" title="Mois suivant">›</button>
-    </div>
-    <div id="rythme"></div>
-  </div>
 </main>
 <footer>
   <span class="dot" style="background:#2fbf71"></span>Livré
@@ -448,7 +434,7 @@ if (typeof module !== "undefined" && module.exports){
 /* ---------- Affichage ---------- */
 var state = {mois: [], actif: null, dossiers: [], objectifs: {},
              vue: "tableau"};
-var VUES = ["tableau", "livraisons", "rythme"];
+var VUES = ["tableau", "livraisons"];
 
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -634,12 +620,11 @@ function renderMoisNav(){
   var mo = moisActif();
   var label = cap(MOIS_FR[mo.month-1]) + " " + mo.year;
   document.getElementById("mois-titre").textContent = label;
-  document.getElementById("rythme-titre").textContent = label;
   var idx = state.mois.indexOf(mo);
-  ["mois-prec","rythme-prec"].forEach(function(id){
+  ["mois-prec"].forEach(function(id){
     document.getElementById(id).disabled = idx >= state.mois.length - 1;
   });
-  ["mois-suiv","rythme-suiv"].forEach(function(id){
+  ["mois-suiv"].forEach(function(id){
     document.getElementById(id).disabled = idx <= 0;
   });
   document.getElementById("mois-pilules").innerHTML = state.mois.map(function(m){
@@ -754,76 +739,10 @@ function renderDossiers(){
     (list.length > 1 ? "s" : "") + ".</p>";
 }
 
-function renderRythme(){
-  var mo = moisActif();
-  var list = dossiersMois(state.actif);
-  var neuf = list.filter(function(d){ return d.type === "neuf"; }).length;
-  var occ = list.filter(function(d){ return d.type === "occasion"; }).length;
-  var objN = objectif(state.actif, "neuf");
-  var objO = objectif(state.actif, "occasion");
-  var joursMois = new Date(mo.year, mo.month, 0).getDate();
-  var now = new Date();
-  var estMoisCourant = now.getFullYear() === mo.year && now.getMonth() + 1 === mo.month;
-  var joursEcoules = estMoisCourant ? now.getDate() : joursMois;
-  var joursRestants = joursMois - joursEcoules;
-
-  function projection(valeur){
-    return joursEcoules > 0 ? valeur / joursEcoules * joursMois : valeur;
-  }
-  function carte(label, valeur, obj){
-    var proj = projection(valeur);
-    var cadence = joursEcoules > 0 ? valeur / joursEcoules : 0;
-    var requis = "";
-    if (obj != null){
-      if (valeur >= obj) requis = "Objectif déjà atteint.";
-      else if (joursRestants > 0)
-        requis = "Il faut " + fmtNombre((obj - valeur) / joursRestants) +
-                 " vente/jour sur les " + joursRestants + " jours restants pour l'objectif de " + obj + ".";
-      else requis = "Objectif de " + obj + " non atteint (" + (obj - valeur) + " de moins).";
-    }
-    return '<div class="carte-rythme"><div class="n">' + valeur +
-      (obj != null ? ' <span class="accent">/ ' + obj + "</span>" : "") + "</div>" +
-      '<div class="l"><b>' + label + "</b><br>Projection fin de mois : <b>" +
-      fmtNombre(proj) + "</b><br>Cadence actuelle : " + fmtNombre(cadence) +
-      " vente/jour" + (requis ? "<br>" + requis : "") + "</div></div>";
-  }
-
-  var parVendeur = {};
-  list.forEach(function(d){ if (d.vendeur) parVendeur[d.vendeur] = (parVendeur[d.vendeur] || 0) + 1; });
-  var vendeurs = Object.keys(parVendeur).sort(function(a,b){
-    return parVendeur[b] - parVendeur[a] || a.localeCompare(b);
-  });
-  var maxTotal = vendeurs.length ? parVendeur[vendeurs[0]] : 1;
-
-  document.getElementById("rythme").innerHTML =
-    '<p class="vide" style="margin:0 0 12px">' +
-      (estMoisCourant
-        ? "Jour " + joursEcoules + " sur " + joursMois + " — " + joursRestants + " jours restants."
-        : "Mois terminé (" + joursMois + " jours).") + "</p>" +
-    '<div class="cartes-rythme">' +
-      carte("Total des dossiers", list.length,
-            (objN != null && objO != null) ? objN + objO : null) +
-      carte("Véhicules neufs", neuf, objN) +
-      carte("Véhicules d'occasion", occ, objO) +
-    "</div>" +
-    "<section><h3>Contribution par <span class=\"accent\">conseiller</span></h3>" +
-    (vendeurs.length ?
-      "<table><thead><tr><th>Conseiller</th><th>Dossiers</th><th>Part du mois</th><th></th></tr></thead><tbody>" +
-      vendeurs.map(function(v){
-        var part = list.length ? Math.round(parVendeur[v] / list.length * 100) : 0;
-        return "<tr><td><b>" + esc(v) + "</b></td><td>" + parVendeur[v] + "</td><td>" + part +
-          ' %</td><td><div class="barre-vendeur"><div style="width:' +
-          Math.round(parVendeur[v] / maxTotal * 100) + '%"></div></div></td></tr>';
-      }).join("") + "</tbody></table>"
-      : '<p class="vide">Aucun dossier ce mois-ci.</p>') +
-    "</section>";
-}
-
 function render(){
   if (!state.mois.length) return;
   renderMoisNav();
   renderTableau();
-  renderRythme();
 }
 
 function montrerVue(vue){
@@ -845,13 +764,22 @@ function bougerMois(delta){
 }
 
 if (typeof document !== "undefined"){
+  var minuteurAlternance = null;
+  function demarrerAlternance(){
+    if (minuteurAlternance) clearInterval(minuteurAlternance);
+    minuteurAlternance = setInterval(function(){
+      montrerVue(state.vue === "tableau" ? "livraisons" : "tableau");
+    }, 20*1000);
+  }
   Array.prototype.forEach.call(document.querySelectorAll("#vues button[data-vue]"), function(b){
-    b.addEventListener("click", function(){ montrerVue(b.getAttribute("data-vue")); });
+    b.addEventListener("click", function(){
+      montrerVue(b.getAttribute("data-vue"));
+      demarrerAlternance();
+    });
   });
+  demarrerAlternance();
   document.getElementById("mois-prec").addEventListener("click", function(){ bougerMois(1); });
   document.getElementById("mois-suiv").addEventListener("click", function(){ bougerMois(-1); });
-  document.getElementById("rythme-prec").addEventListener("click", function(){ bougerMois(1); });
-  document.getElementById("rythme-suiv").addEventListener("click", function(){ bougerMois(-1); });
   ["recherche","filtre-vendeur","filtre-statut","filtre-type"].forEach(function(id){
     document.getElementById(id).addEventListener("input", renderDossiers);
     document.getElementById(id).addEventListener("change", renderDossiers);
