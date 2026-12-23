@@ -230,6 +230,13 @@ function parseNeuf(table, year, month){
   var iModele = col(["MODELE"], 7);
   var iVendeur= col(["REP","VENDEUR"], 10);
   var iCredit = col(["CREDIT"], 13);
+  var iPine   = col(["PINE"], iCredit + 1);
+  /* Règle de Pierre-Olivier (23 déc. 2026) : au mois courant seulement,
+     un neuf « Next month » dans la colonne PINÉ n'est pas compté dans le
+     tableau du mois; il est reporté au mois suivant. Les mois passés
+     restent tels quels. */
+  var maintenant = new Date();
+  var moisCourant = (year === maintenant.getFullYear() && month === maintenant.getMonth() + 1);
 
   var out = [], objectif = null;
   var rows = table.rows || [];
@@ -243,6 +250,7 @@ function parseNeuf(table, year, month){
     }
     if (!client || normText(client) === "CLIENT") continue;
     if (isCancelled(cs[iCredit])) continue;
+    if (moisCourant && normText(cs[iPine]).indexOf("NEXT MONTH") >= 0) continue;
     out.push({
       client: normText(client),
       stock: clean(cs[iStock]).toUpperCase(),
