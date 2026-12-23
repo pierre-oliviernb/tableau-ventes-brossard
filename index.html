@@ -106,6 +106,7 @@
     <button data-vue="livraisons">Livraisons à venir</button>
     <button data-vue="rythme">Rythme vs objectif</button>
   </nav>
+  <div id="controle" style="display:none;background:#3a1414;border:1px solid var(--rouge);color:#ffd7d7;border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px"></div>
 
   <div id="vue-tableau">
     <div class="mois-nav">
@@ -238,7 +239,7 @@ function parseNeuf(table, year, month){
   var maintenant = new Date();
   var moisCourant = (year === maintenant.getFullYear() && month === maintenant.getMonth() + 1);
 
-  var out = [], objectif = null;
+  var out = [], objectif = null, livrables = null;
   var rows = table.rows || [];
   for (var r = 0; r < rows.length; r++){
     var cs = cells(rows[r]);
@@ -246,6 +247,16 @@ function parseNeuf(table, year, month){
     if (client && isObjectif(client)){
       var m = client.match(/(\d+)/);
       if (m) objectif = parseInt(m[1], 10);
+      /* Contrôle demandé par Pierre-Olivier : le total neuf du mois
+         courant doit corroborer le « Livrables » du pied du Log
+         (case F44 en décembre 2026, peut changer de mois en mois :
+         on le repère par son libellé, pas par son adresse). */
+      for (var k = 0; k < cs.length - 1; k++){
+        if (normText(cs[k]).indexOf("LIVRABLES") === 0){
+          var v = parseFloat(cs[k + 1]);
+          if (!isNaN(v)) livrables = Math.round(v);
+        }
+      }
       break;
     }
     if (!client || normText(client) === "CLIENT") continue;
@@ -263,7 +274,7 @@ function parseNeuf(table, year, month){
       reporte: false
     });
   }
-  return {dossiers: out, objectif: objectif};
+  return {dossiers: out, objectif: objectif, livrables: livrables};
 }
 
 /* USAGÉ : onglet unique « USED <année> », blocs mensuels terminés par une
@@ -279,14 +290,18 @@ function parseUsed(table, year){
   });
   if (cur.length) segments.push(cur);
 
-  var out = [], objectifs = {}, prevMonth = null;
+  var out = [], objectifs = {}, totaux = {}, prevMonth = null;
   segments.forEach(function(seg){
-    var votes = {}, objectifVal = null;
+    var votes = {}, objectifVal = null, totalVal = null;
     seg.forEach(function(cs){
       var client = clean(cs[2]);
       if (client && isObjectif(client)){
         var m = client.match(/OBJECTIF\s*:\s*([\d,\.]+)/i);
         if (m) objectifVal = parseFloat(m[1].replace(",","."));
+        /* Total du bloc occasion (case B307 en décembre 2026, peut
+           changer : case juste avant le libellé OBJECTIF). */
+        var t = parseFloat(cs[1]);
+        if (!isNaN(t)) totalVal = Math.round(t);
         return;
       }
       var mc = normText(cs[1]).replace(/\s/g,"");
@@ -299,6 +314,7 @@ function parseUsed(table, year){
     if (month == null && prevMonth != null) month = prevMonth < 12 ? prevMonth + 1 : 1;
     if (month == null) return;
     if (objectifVal != null) objectifs[month] = Math.round(objectifVal);
+    if (totalVal != null) totaux[month] = totalVal;
     prevMonth = month;
 
     seg.forEach(function(cs){
@@ -323,7 +339,7 @@ function parseUsed(table, year){
       });
     });
   });
-  return {dossiers: out, objectifs: objectifs};
+  return {dossiers: out, objectifs: objectifs, totaux: totaux};
 }
 
 /* Livraisons : titres du calendrier « STOCK - code - client - modèle -
@@ -450,10 +466,14 @@ function charger(){
   });
 
   return Promise.all(jobs).then(function(results){
-    var dossiers = [], objectifs = {};
+    var dossiers = [], objectifs = {}, controles = {};
     months.forEach(function(mo, i){
       var r = results[i];
-      if (r){ dossiers = dossiers.concat(r.dossiers); objectifs[mo.key + "-neuf"] = r.objectif; }
+      if (r){
+        dossiers = dossiers.concat(r.dossiers);
+        objectifs[mo.key + "-neuf"] = r.objectif;
+        if (i === 0 && r.livrables != null) controles[mo.key + "-neuf"] = r.livrables;
+      }
     });
     years.forEach(function(y, i){
       var r = results[months.length + i];
@@ -463,7 +483,29 @@ function charger(){
       Object.keys(r.objectifs).forEach(function(m){
         objectifs[y + "-" + String(m).padStart(2,"0") + "-occasion"] = r.objectifs[m];
       });
+      Object.keys(r.totaux || {}).forEach(function(m){
+        var key = y + "-" + String(m).padStart(2,"0");
+        if (key === months[0].key) controles[key + "-occasion"] = r.totaux[m];
+      });
     });
+    /* Corroboration avec le Log : neuf du mois courant = « Livrables »
+       du pied de l'onglet neuf; occasion du mois courant = total du
+       bloc USED. Tout écart s'affiche en avertissement. */
+    var ecarts = [];
+    Object.keys(controles).forEach(function(k){
+      var parts = k.split("-"), key = parts[0] + "-" + parts[1], type = parts[2];
+      var compte = dossiers.filter(function(d){ return d.mois === key && d.type === type; }).length;
+      if (compte !== controles[k])
+        ecarts.push((type === "neuf" ? "Neuf" : "Occasion") + " : " + compte +
+                    " au tableau, " + controles[k] + " au Log");
+    });
+    var elControle = document.getElementById("controle");
+    if (ecarts.length){
+      elControle.style.display = "block";
+      elControle.textContent = "Écart avec le Log — " + ecarts.join(" · ");
+    } else {
+      elControle.style.display = "none";
+    }
     state.mois = months;
     state.dossiers = dossiers;
     state.objectifs = objectifs;
