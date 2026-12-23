@@ -22,10 +22,6 @@
   .vues{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   .vues button{background:var(--panneau);color:var(--texte);border:1px solid var(--ligne);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
   .vues button.actif{background:var(--rouge);border-color:var(--rouge);font-weight:700}
-  .vues .rotation{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muet);font-size:13px}
-  .vues .rotation button{padding:7px 12px}
-  .barre-rotation{height:3px;background:var(--ligne);border-radius:2px;overflow:hidden;margin:-6px 0 14px}
-  .barre-rotation div{height:100%;width:0;background:var(--rouge)}
   .mois-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .mois-nav .fleche{background:var(--panneau);color:var(--texte);border:1px solid var(--ligne);border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer}
   .mois-nav .fleche:disabled{opacity:.35;cursor:default}
@@ -109,9 +105,7 @@
     <button data-vue="tableau" class="actif">Tableau des ventes</button>
     <button data-vue="livraisons">Livraisons à venir</button>
     <button data-vue="rythme">Rythme vs objectif</button>
-    <span class="rotation"><span>Rotation auto 10 s</span><button id="rotation-btn" title="Pause / reprise de la rotation">⏸</button></span>
   </nav>
-  <div class="barre-rotation"><div id="rotation-barre"></div></div>
 
   <div id="vue-tableau">
     <div class="mois-nav">
@@ -178,7 +172,7 @@
 <script>
 "use strict";
 /* Page vendeurs hébergée sur GitHub Pages, présentation identique au tableau
-   principal de Pierre-Olivier (noir/rouge, 3 vues, rotation 10 s).
+   principal de Pierre-Olivier (noir/rouge, 3 vues, sans rotation automatique).
    Ventes : lues en direct du Log Google Sheets (gviz) toutes les 5 minutes,
    mêmes règles que le tableau principal. Aucun chiffre de profit n'est lu
    ni affiché. Livraisons : fichier livraisons.json du même dépôt. */
@@ -402,7 +396,7 @@ if (typeof module !== "undefined" && module.exports){
 "use strict";
 /* ---------- Affichage ---------- */
 var state = {mois: [], actif: null, dossiers: [], objectifs: {},
-             vue: "tableau", rotation: true, rotationDebut: Date.now()};
+             vue: "tableau"};
 var VUES = ["tableau", "livraisons", "rythme"];
 
 function esc(s){
@@ -720,7 +714,6 @@ function render(){
 
 function montrerVue(vue){
   state.vue = vue;
-  state.rotationDebut = Date.now();
   VUES.forEach(function(v){
     document.getElementById("vue-" + v).classList.toggle("cache", v !== vue);
   });
@@ -741,11 +734,6 @@ if (typeof document !== "undefined"){
   Array.prototype.forEach.call(document.querySelectorAll("#vues button[data-vue]"), function(b){
     b.addEventListener("click", function(){ montrerVue(b.getAttribute("data-vue")); });
   });
-  document.getElementById("rotation-btn").addEventListener("click", function(){
-    state.rotation = !state.rotation;
-    state.rotationDebut = Date.now();
-    this.textContent = state.rotation ? "⏸" : "▶";
-  });
   document.getElementById("mois-prec").addEventListener("click", function(){ bougerMois(1); });
   document.getElementById("mois-suiv").addEventListener("click", function(){ bougerMois(-1); });
   document.getElementById("rythme-prec").addEventListener("click", function(){ bougerMois(1); });
@@ -754,16 +742,6 @@ if (typeof document !== "undefined"){
     document.getElementById(id).addEventListener("input", renderDossiers);
     document.getElementById(id).addEventListener("change", renderDossiers);
   });
-  setInterval(function(){
-    var barre = document.getElementById("rotation-barre");
-    if (!state.rotation){ barre.style.width = "0"; return; }
-    var ecoule = Date.now() - state.rotationDebut;
-    barre.style.width = Math.min(100, ecoule / 100) + "%";
-    if (ecoule >= 10000){
-      var idx = VUES.indexOf(state.vue);
-      montrerVue(VUES[(idx + 1) % VUES.length]);
-    }
-  }, 100);
   charger();
   chargerLivraisons();
   setInterval(charger, 5*60*1000);
