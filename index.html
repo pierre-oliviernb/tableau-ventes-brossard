@@ -763,7 +763,7 @@ if (typeof document !== "undefined"){
     if (minuteurAlternance) clearInterval(minuteurAlternance);
     minuteurAlternance = setInterval(function(){
       montrerVue(state.vue === "tableau" ? "livraisons" : "tableau");
-    }, 20*1000);
+    }, 60*1000);
   }
   Array.prototype.forEach.call(document.querySelectorAll("#vues button[data-vue]"), function(b){
     b.addEventListener("click", function(){
