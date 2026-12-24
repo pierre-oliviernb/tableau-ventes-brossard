@@ -29,19 +29,24 @@
   .mois-nav .pilules{display:flex;gap:6px;flex-wrap:wrap}
   .mois-nav .pilules button{background:transparent;color:var(--muet);border:1px solid var(--ligne);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
   .mois-nav .pilules button.actif{color:#fff;border-color:var(--rouge);background:rgba(217,35,46,.18);font-weight:700}
-  .grille-haut{display:grid;grid-template-columns:1fr 1.3fr;align-items:stretch;gap:14px;margin-bottom:14px}
+  .grille-haut{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch;gap:14px;margin-bottom:14px}
   @media(max-width:820px){.grille-haut{grid-template-columns:1fr}}
   section{background:var(--panneau);border:1px solid var(--ligne);border-radius:14px;padding:16px 18px;margin-bottom:14px}
   section h3{margin:0 0 12px;font-size:16px}
   section h3 .accent{color:var(--rouge)}
-  .objectif{margin-bottom:14px}
-  .objectif:last-child{margin-bottom:0}
-  .objectif .ligne{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
-  .objectif .ligne b{font-size:19px}
-  .objectif .pct{color:var(--muet)}
-  .jauge{height:14px;background:#101014;border:1px solid var(--ligne);border-radius:999px;overflow:hidden}
-  .jauge div{height:100%;background:linear-gradient(90deg,var(--rouge-fonce),var(--rouge));border-radius:999px;transition:width .6s}
-  .jauge div.atteint{background:linear-gradient(90deg,#1e8a4c,var(--vert))}
+  #objectifs{display:flex;gap:10px;justify-content:space-around;align-items:center;height:calc(100% - 34px);min-height:210px}
+  .objectif{text-align:center;flex:1}
+  .objectif svg{width:min(190px,42vw);height:auto}
+  .objectif .anneau-fond{fill:none;stroke:#101014;stroke-width:15}
+  .objectif .anneau{fill:none;stroke:var(--rouge);stroke-width:15;stroke-linecap:round;transition:stroke-dasharray .6s}
+  .objectif .anneau.atteint{stroke:var(--vert)}
+  .objectif .pct-centre{fill:var(--texte);font-size:30px;font-weight:800}
+  .objectif .valeur-centre{fill:var(--muet);font-size:15px;font-weight:600}
+  .objectif .etiquette{font-size:15px;font-weight:700;margin-top:6px}
+  #classement td{padding:3px 8px}
+  #classement th{padding:4px 8px}
+  #classement table{font-size:13px}
+  #classement .rang{width:21px;height:21px;font-size:12px}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th{text-align:left;color:var(--muet);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:7px 9px;border-bottom:2px solid var(--rouge)}
   td{padding:8px 9px;border-bottom:1px solid var(--ligne);vertical-align:top}
@@ -636,15 +641,22 @@ function renderTableau(){
   function count(arr, statut){ return arr.filter(function(d){ return d.statut === statut; }).length; }
 
   function jauge(label, valeur, obj){
-    if (obj == null)
-      return '<div class="objectif"><div class="ligne"><span>' + label +
-             '</span><span><b>' + valeur + '</b></span></div></div>';
-    var pct = obj > 0 ? Math.round(valeur / obj * 100) : 0;
-    var largeur = Math.min(100, pct);
-    return '<div class="objectif"><div class="ligne"><span>' + label + '</span>' +
-      '<span><b>' + valeur + " / " + obj + '</b> <span class="pct">(' + pct + " %)</span></span></div>" +
-      '<div class="jauge"><div class="' + (valeur >= obj ? "atteint" : "") +
-      '" style="width:' + largeur + '%"></div></div></div>';
+    var pct = obj ? Math.round(valeur / obj * 100) : null;
+    var part = obj ? Math.min(1, valeur / obj) : 0;
+    var circonference = 2 * Math.PI * 62;
+    return '<div class="objectif">' +
+      '<svg viewBox="0 0 150 150" role="img" aria-label="' + label + '">' +
+        '<circle class="anneau-fond" cx="75" cy="75" r="62"></circle>' +
+        '<circle class="anneau' + (obj != null && valeur >= obj ? " atteint" : "") +
+          '" cx="75" cy="75" r="62" stroke-dasharray="' +
+          (part * circonference).toFixed(1) + " " + circonference.toFixed(1) +
+          '" transform="rotate(-90 75 75)"></circle>' +
+        '<text class="pct-centre" x="75" y="74" text-anchor="middle">' +
+          (pct == null ? valeur : pct + " %") + "</text>" +
+        '<text class="valeur-centre" x="75" y="97" text-anchor="middle">' +
+          (obj == null ? "objectif à venir" : valeur + " / " + obj) + "</text>" +
+      "</svg>" +
+      '<div class="etiquette">' + label + "</div></div>";
   }
   document.getElementById("objectifs").innerHTML =
     jauge("Véhicules neufs", neuf.length, objectif(state.actif, "neuf")) +
