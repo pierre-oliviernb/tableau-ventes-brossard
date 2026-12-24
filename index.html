@@ -701,9 +701,9 @@ function renderTableau(){
       if (valeur >= obj) parJour = '<div class="par-jour"><b>Objectif atteint</b></div>';
       else if (joursRestants > 0){
         var reste = obj - valeur;
-        var rythme = reste / joursRestants;
+        var rythme = Math.ceil(reste / joursRestants);
         parJour = '<div class="par-jour">Reste <b>' + reste + '</b> · <b>' +
-          rythme.toFixed(1).replace(".", ",") + ' vente' + (rythme >= 2 ? "s" : "") +
+          rythme + ' vente' + (rythme >= 2 ? "s" : "") +
           '/jour</b><br>sur ' + joursRestants + ' jour' + (joursRestants > 1 ? "s" : "") +
           ' ouvert' + (joursRestants > 1 ? "s" : "") + '</div>';
       } else parJour = '<div class="par-jour">Plus de jour ouvert ce mois-ci</div>';
