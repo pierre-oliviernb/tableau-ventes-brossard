@@ -1,10 +1,10 @@
 {
- "synced_label": "23 décembre 2026, 07:22",
+ "synced_label": "23 décembre 2026, 19:37",
  "deliveries": [
   {
    "date": "2026-12-23",
    "time": "10:00",
-   "title": "V0199 - SOME01 - ROGUE HEV SR - BEAUDOIN - ANTOINE - ELI"
+   "title": "V0199 - SOME01 - ROGUE HEV SR - BEAUDOIN - ANTOINE- ELI"
   },
   {
    "date": "2026-12-23",
@@ -15,11 +15,6 @@
    "date": "2026-12-23",
    "time": "12:00",
    "title": "V0189 - FLOR20 - FLORENTIN - LEAF S+ - MICI - STEPH"
-  },
-  {
-   "date": "2026-12-23",
-   "time": "14:00",
-   "title": "V0192 - 941810 - 9418-8323 QUEBEC INC, - LEAF S+ - EMILIE - MICI"
   },
   {
    "date": "2026-12-23",
@@ -50,6 +45,16 @@
    "date": "2026-12-29",
    "time": "18:00",
    "title": "V0194 - AHME28 - LEAF SV + - AHMED - JOEY - ELI"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "14:00",
+   "title": "V0186 - 941810 - 9418-8323 QUEBEC INC, - LEAF Sv+ - STEPH - MICI"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "15:00",
+   "title": "V0213 - GAG160 - LEAF PLATINUM - GAGNÉ - CEDRICK - STEPH"
   }
  ]
 }
