@@ -216,6 +216,7 @@ function parseNeuf(table, year, month){
   var iModele = col(["MODELE"], 7);
   var iVendeur= col(["REP","VENDEUR"], 10);
   var iCredit = col(["CREDIT"], 13);
+  var iLivres = col(["LIVRES","LIVRE"], -1);
   var iPine   = col(["PINE"], iCredit + 1);
   /* Règle de Pierre-Olivier (23 déc. 2026) : au mois courant seulement,
      un neuf « Next month » dans la colonne PINÉ n'est pas compté dans le
@@ -255,7 +256,9 @@ function parseNeuf(table, year, month){
       type: "neuf",
       mois: year + "-" + String(month).padStart(2,"0"),
       date: makeDate(year, month, cs[iDate]),
-      statut: isApproved(cs[iCredit]) ? "a_livrer" : "demande_credit",
+      /* Règle de Pierre-Olivier : un « x » dans la colonne LIVRÉS = livré. */
+      statut: (iLivres >= 0 && normText(cs[iLivres]) === "X") ? "livre"
+        : isApproved(cs[iCredit]) ? "a_livrer" : "demande_credit",
       reporte: false
     });
   }
