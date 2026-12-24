@@ -43,6 +43,8 @@
   .objectif .pct-centre{fill:var(--texte);font-size:30px;font-weight:800}
   .objectif .valeur-centre{fill:var(--muet);font-size:15px;font-weight:600}
   .objectif .etiquette{font-size:15px;font-weight:700;margin-top:6px}
+  .objectif .par-jour{font-size:14px;color:var(--muet);margin-top:3px;line-height:1.4}
+  .objectif .par-jour b{color:var(--texte);font-size:16px}
   #classement td{padding:3px 8px}
   #classement th{padding:4px 8px}
   #classement table{font-size:13px}
@@ -640,10 +642,72 @@ function renderTableau(){
   var occ = list.filter(function(d){ return d.type === "occasion"; });
   function count(arr, statut){ return arr.filter(function(d){ return d.statut === statut; }).length; }
 
-  function jauge(label, valeur, obj){
+  /* Jours ouverts restants : fermé le dimanche; décembre 2026 fermé
+     du 23 au 26 et du 31 au 2 janvier (exception demandée); les autres
+     mois, on retire seulement les jours fériés du calcul. */
+  function estFerie(d){
+    var y = d.getFullYear(), m = d.getMonth() + 1, j = d.getDate();
+    if ((m === 1 && j === 1) || (m === 6 && j === 24) || (m === 7 && j === 1) ||
+        (m === 12 && (j === 25 || j === 26))) return true;
+    function nthLundi(mois, n){
+      var premier = new Date(y, mois - 1, 1);
+      var decalage = (8 - premier.getDay()) % 7;
+      return 1 + decalage + (n - 1) * 7;
+    }
+    if (m === 9 && j === nthLundi(9, 1)) return true;   /* fête du Travail */
+    if (m === 10 && j === nthLundi(10, 2)) return true; /* Action de grâce */
+    if (m === 5){ /* fête des Patriotes : lundi avant le 25 mai */
+      var d25 = new Date(y, 4, 25);
+      var patriotes = 25 - ((d25.getDay() + 6) % 7 || 7);
+      if (j === patriotes) return true;
+    }
+    /* Vendredi saint (Pâques calculée par l'algorithme de Meeus) */
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+    var dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    var g = Math.floor((b - f + 1) / 3);
+    var hh = (19 * a + b - dd - g + 15) % 30;
+    var i2 = Math.floor(c / 4), k = c % 4;
+    var l = (32 + 2 * e + 2 * i2 - hh - k) % 7;
+    var mm = Math.floor((a + 11 * hh + 22 * l) / 451);
+    var moisPaques = Math.floor((hh + l - 7 * mm + 114) / 31);
+    var jourPaques = ((hh + l - 7 * mm + 114) % 31) + 1;
+    var vendrediSaint = new Date(y, moisPaques - 1, jourPaques - 2);
+    return d.getTime() === vendrediSaint.getTime();
+  }
+  function joursOuvertsRestants(mo){
+    var now = new Date(); now.setHours(0,0,0,0);
+    var debutMois = new Date(mo.year, mo.month - 1, 1);
+    var finMois = new Date(mo.year, mo.month, 0);
+    if (finMois < now) return null; /* mois passé */
+    var debut = debutMois > now ? debutMois
+      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    var compte = 0;
+    for (var d = new Date(debut); d <= finMois; d.setDate(d.getDate() + 1)){
+      if (d.getDay() === 0) continue; /* dimanche fermé */
+      var y = d.getFullYear(), m = d.getMonth() + 1, j = d.getDate();
+      if (y === 2026 && m === 12 && (j >= 23 && j <= 26 || j === 31)) continue;
+      if (y === 2027 && m === 1 && j <= 2) continue;
+      if (estFerie(d)) continue;
+      compte++;
+    }
+    return compte;
+  }
+  function jauge(label, valeur, obj, joursRestants){
     var pct = obj ? Math.round(valeur / obj * 100) : null;
     var part = obj ? Math.min(1, valeur / obj) : 0;
     var circonference = 2 * Math.PI * 62;
+    var parJour = "";
+    if (obj != null && joursRestants != null){
+      if (valeur >= obj) parJour = '<div class="par-jour"><b>Objectif atteint</b></div>';
+      else if (joursRestants > 0){
+        var reste = obj - valeur;
+        var rythme = reste / joursRestants;
+        parJour = '<div class="par-jour">Reste <b>' + reste + '</b> · <b>' +
+          rythme.toFixed(1).replace(".", ",") + ' vente' + (rythme >= 2 ? "s" : "") +
+          '/jour</b><br>sur ' + joursRestants + ' jour' + (joursRestants > 1 ? "s" : "") +
+          ' ouvert' + (joursRestants > 1 ? "s" : "") + '</div>';
+      } else parJour = '<div class="par-jour">Plus de jour ouvert ce mois-ci</div>';
+    }
     return '<div class="objectif">' +
       '<svg viewBox="0 0 150 150" role="img" aria-label="' + label + '">' +
         '<circle class="anneau-fond" cx="75" cy="75" r="62"></circle>' +
@@ -656,11 +720,12 @@ function renderTableau(){
         '<text class="valeur-centre" x="75" y="97" text-anchor="middle">' +
           (obj == null ? "objectif à venir" : valeur + " / " + obj) + "</text>" +
       "</svg>" +
-      '<div class="etiquette">' + label + "</div></div>";
+      '<div class="etiquette">' + label + "</div>" + parJour + "</div>";
   }
+  var joursRestants = joursOuvertsRestants(moisActif());
   document.getElementById("objectifs").innerHTML =
-    jauge("Véhicules neufs", neuf.length, objectif(state.actif, "neuf")) +
-    jauge("Véhicules d'occasion", occ.length, objectif(state.actif, "occasion"));
+    jauge("Véhicules neufs", neuf.length, objectif(state.actif, "neuf"), joursRestants) +
+    jauge("Véhicules d'occasion", occ.length, objectif(state.actif, "occasion"), joursRestants);
 
   /* Classement détaillé : rang, total, répartition neuf/occasion. */
   var parVendeur = {};
