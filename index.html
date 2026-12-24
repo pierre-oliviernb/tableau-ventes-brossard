@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tableau des ventes — Brossard</title>
+<!-- VERSION-PAGE: 2026-12-23-2035 -->
 <style>
   :root{
     --noir:#0b0b0d; --noir2:#15151a; --panneau:#1b1b21; --panneau2:#22222a;
@@ -850,6 +851,20 @@ if (typeof document !== "undefined"){
   chargerLivraisons();
   setInterval(charger, 5*60*1000);
   setInterval(chargerLivraisons, 5*60*1000);
+  /* La page est affichée sur une TV : les données se rafraîchissent
+     toutes les 5 minutes, mais une nouvelle version de la page elle-même
+     ne se charge qu'au rechargement. On vérifie donc la version aux
+     5 minutes et on recharge automatiquement si elle a changé.
+     À chaque modification de cette page, mettre à jour VERSION-PAGE. */
+  var VERSION_PAGE = "2026-12-23-2035";
+  setInterval(function(){
+    fetch(location.pathname + "?v=" + Date.now(), {cache: "no-store"})
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var m = t.match(/VERSION-PAGE:\s*([0-9-]+)/);
+        if (m && m[1] !== VERSION_PAGE) location.reload();
+      }).catch(function(){});
+  }, 5*60*1000);
 }
 </script>
 </body>
